@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "553713013982",
+    "project_id": "exav1-beadb",
+    "storage_bucket": "exav1-beadb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:553713013982:android:13e8522f728fcb8ff45e4f",
+        "android_client_info": {
+          "package_name": "com.openwist.exa"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBW0JEkw_Nq1rzKFo_X4u-kY9dGZLRu2iM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
