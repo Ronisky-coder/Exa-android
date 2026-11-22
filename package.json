@@ -1,0 +1,23 @@
+{
+  "name": "exa-android",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Exa Assistant for Android",
+  "author": {
+    "name": "Openwist Ltd",
+    "email": "hello@openwist.com"
+  },
+  "scripts": {
+    "assets": "capacitor-assets generate --android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.1",
+    "@capacitor/cli": "^6.2.1",
+    "@capacitor/core": "^6.2.1",
+    "@capacitor/app": "^6.0.2",
+    "@capacitor/browser": "^6.0.5"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5"
+  }
+}
