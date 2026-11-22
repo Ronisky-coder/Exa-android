@@ -4,7 +4,7 @@
   "webDir": "www",
   "backgroundColor": "#262624",
   "server": {
-    "url": "https://exa.openwist.com/",
+    "url": "https://exa.openwist.com/new",
     "androidScheme": "https",
     "errorPath": "offline.html",
     "allowNavigation": [
@@ -12,16 +12,12 @@
       "openwist.com",
       "*.openwist.com",
       "openwist-poc.onrender.com",
-      "nvdqroyojugypvoexizz.supabase.co",
-      "*.supabase.co",
       "*.paystack.com",
-      "*.paystack.co",
-      "github.com",
-      "*.github.com"
+      "*.paystack.co"
     ]
   },
   "android": {
-    "appendUserAgent": "ExaAndroid/0.1.0",
+    "appendUserAgent": "ExaAndroid/0.2.0",
     "backgroundColor": "#262624",
     "allowMixedContent": false,
     "webContentsDebuggingEnabled": false

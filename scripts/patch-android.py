@@ -9,7 +9,7 @@ run = int(os.environ.get("GITHUB_RUN_NUMBER", "1"))
 # 1. permissions
 mf = "android/app/src/main/AndroidManifest.xml"
 s = open(mf, encoding="utf-8").read()
-perms = ["RECORD_AUDIO", "MODIFY_AUDIO_SETTINGS", "CAMERA", "POST_NOTIFICATIONS"]
+perms = ["RECORD_AUDIO", "MODIFY_AUDIO_SETTINGS", "CAMERA", "POST_NOTIFICATIONS", "ACCESS_NETWORK_STATE"]
 add = ""
 for p in perms:
     if f"android.permission.{p}" not in s:
@@ -41,6 +41,88 @@ if 'android:scheme="com.openwist.exa"' not in s:
     open(mf, "w", encoding="utf-8").write(s)
 assert 'android:scheme="com.openwist.exa"' in open(mf, encoding="utf-8").read()
 print("sign-in return link set")
+
+# 1c. when the sign-in comes back through com.openwist.exa://auth?code=..., load Exa's page with that code so the app finishes signing in
+import glob
+mains = glob.glob("android/app/src/main/java/**/MainActivity.java", recursive=True)
+if len(mains) != 1:
+    sys.exit("expected one MainActivity.java, found %d" % len(mains))
+open(mains[0], "w", encoding="utf-8").write('''package com.openwist.exa;
+
+import android.content.Context;
+import android.content.Intent;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.webkit.WebSettings;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    private static final String HOME = "https://exa.openwist.com/new";
+    private ConnectivityManager cm;
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+        final Intent first = getIntent();
+        final boolean offline = !online();
+        applyCacheMode(offline);
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().post(() -> {
+                // no connection: open Exa from what this phone already saved, instead of the browser's "web page not available"
+                if (first != null && first.getData() != null) signInReturn(first);
+                else if (offline) getBridge().getWebView().loadUrl(HOME);
+            });
+        }
+        watchNetwork();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        signInReturn(intent);
+    }
+
+    private boolean online() {
+        try {
+            NetworkCapabilities nc = cm.getNetworkCapabilities(cm.getActiveNetwork());
+            return nc != null && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
+    // offline: the web view may use what it saved even when it is old; online: normal rules
+    private void applyCacheMode(boolean offline) {
+        try {
+            getBridge().getWebView().getSettings().setCacheMode(offline ? WebSettings.LOAD_CACHE_ELSE_NETWORK : WebSettings.LOAD_DEFAULT);
+        } catch (Exception ignored) { }
+    }
+
+    private void watchNetwork() {
+        if (Build.VERSION.SDK_INT < 24) return;
+        try {
+            cm.registerDefaultNetworkCallback(new ConnectivityManager.NetworkCallback() {
+                @Override public void onAvailable(Network n) { runOnUiThread(() -> applyCacheMode(false)); }
+                @Override public void onLost(Network n) { runOnUiThread(() -> applyCacheMode(true)); }
+            });
+        } catch (Exception ignored) { }
+    }
+
+    private void signInReturn(Intent intent) {
+        Uri u = intent == null ? null : intent.getData();
+        if (u == null || !"com.openwist.exa".equals(u.getScheme()) || !"auth".equals(u.getHost())) return;
+        String q = u.getEncodedQuery();
+        getBridge().getWebView().loadUrl(q == null || q.isEmpty() ? HOME : HOME + "?" + q);
+    }
+}
+''')
+assert "signInReturn" in open(mains[0], encoding="utf-8").read()
+print("sign-in return handler written")
 
 # 2. version
 bg = "android/app/build.gradle"

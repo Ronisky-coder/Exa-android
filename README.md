@@ -18,9 +18,9 @@ Also upload the website files that go with this app (`exa-auth.js`, `exa-manifes
 Chat, uploads (files and camera), microphone, long tasks, library, reminders, payments and everything else on the website, in a full-screen app. The Windows install offers and the web "Install Exa" popup are hidden inside the app.
 
 ## Known limits (on purpose, for this first build)
-- **Google and GitHub sign-in open in the phone's own browser sheet** (Google refuses sign-in from a page embedded in an app), then return to the app signed in. Android's built-in account picker (one tap, no browser sheet) is a later step: it needs a permanent signing key for the app and an Android client in Google Cloud.
+- **Google and GitHub sign-in open in the phone's own browser** (Google refuses sign-in from a page embedded in an app), then return to the app signed in. Android's built-in account picker (one tap, no browser sheet) is a later step: it needs a permanent signing key for the app and an Android client in Google Cloud.
 - **No push notifications yet.** Reminders still arrive by WhatsApp/email as before. Push (Firebase), a native call screen and offline voice commands are the next steps.
-- Needs a connection. Offline it shows a friendly page with Try again.
+- Offline: the app opens from what the phone saved last time and shows your latest chats for reading (the 10 latest, fewer if large). You can type; sending waits with Retry and Discard. Only a brand-new install with no connection shows the offline page with Try again.
 - Debug-signed. Publishing on Google Play needs a release key and a Play developer account (one-time fee, about $25 as far as we know).
 
 ## Files
