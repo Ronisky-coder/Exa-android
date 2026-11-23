@@ -9,15 +9,13 @@
     "errorPath": "offline.html",
     "allowNavigation": [
       "exa.openwist.com",
-      "openwist.com",
-      "*.openwist.com",
-      "openwist-poc.onrender.com",
+      "*.onrender.com",
       "*.paystack.com",
       "*.paystack.co"
     ]
   },
   "android": {
-    "appendUserAgent": "ExaAndroid/0.2.0",
+    "appendUserAgent": "ExaAndroid/0.3.0",
     "backgroundColor": "#262624",
     "allowMixedContent": false,
     "webContentsDebuggingEnabled": false

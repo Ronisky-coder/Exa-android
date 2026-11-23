@@ -124,6 +124,14 @@ public class MainActivity extends BridgeActivity {
 assert "signInReturn" in open(mains[0], encoding="utf-8").read()
 print("sign-in return handler written")
 
+# 1d. push notifications: Firebase needs the app's google-services.json (from the Firebase console) inside the Android app folder
+import shutil
+if os.path.exists("google-services.json"):
+    shutil.copy("google-services.json", "android/app/google-services.json")
+    print("google-services.json copied: push notifications are built in")
+else:
+    print("NOTE: no google-services.json in the repository, so this build has no push notifications")
+
 # 2. version
 bg = "android/app/build.gradle"
 g = open(bg, encoding="utf-8").read()

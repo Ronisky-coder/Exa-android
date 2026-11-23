@@ -1,6 +1,6 @@
 {
   "name": "exa-android",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Exa Assistant for Android",
   "author": {
@@ -13,7 +13,8 @@
   "dependencies": {
     "@capacitor/android": "^6.2.1",
     "@capacitor/cli": "^6.2.1",
-    "@capacitor/core": "^6.2.1"
+    "@capacitor/core": "^6.2.1",
+    "@capacitor/push-notifications": "^6.0.3"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5"
