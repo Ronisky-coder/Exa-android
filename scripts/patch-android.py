@@ -57,12 +57,17 @@ import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.webkit.WebView;
 import android.webkit.WebSettings;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
     private static final String HOME = "https://exa.openwist.com/new";
     private ConnectivityManager cm;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private boolean retrying = false;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -79,6 +84,13 @@ public class MainActivity extends BridgeActivity {
             });
         }
         watchNetwork();
+        keepTrying();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        keepTrying();
     }
 
     @Override
@@ -107,10 +119,39 @@ public class MainActivity extends BridgeActivity {
         if (Build.VERSION.SDK_INT < 24) return;
         try {
             cm.registerDefaultNetworkCallback(new ConnectivityManager.NetworkCallback() {
-                @Override public void onAvailable(Network n) { runOnUiThread(() -> applyCacheMode(false)); }
-                @Override public void onLost(Network n) { runOnUiThread(() -> applyCacheMode(true)); }
+                @Override public void onAvailable(Network n) { runOnUiThread(() -> { applyCacheMode(false); keepTrying(); }); }
+                @Override public void onLost(Network n) { runOnUiThread(() -> { applyCacheMode(true); keepTrying(); }); }
             });
         } catch (Exception ignored) { }
+    }
+
+    // The page itself reconnects when it is already open (see exa-cloud.js). This covers the case where the page never
+    // opened at all (no connection at start): the web view shows its own error page, so Exa tries again in the
+    // background, quickly at first and then calmer, until the real page is there.
+    private boolean pageMissing() {
+        try {
+            WebView wv = getBridge().getWebView();
+            String u = wv.getUrl();
+            return u == null || u.startsWith("chrome-error") || u.equals("about:blank") || u.startsWith("data:");
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void keepTrying() {
+        if (retrying || !pageMissing()) return;
+        retrying = true;
+        final int[] step = {0};
+        final long[] waits = {2000, 3000, 5000, 8000, 13000, 20000};
+        handler.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (!pageMissing()) { retrying = false; return; }
+                if (online()) {
+                    try { applyCacheMode(false); getBridge().getWebView().loadUrl(HOME); } catch (Exception ignored) { }
+                }
+                handler.postDelayed(this, waits[Math.min(step[0]++, waits.length - 1)]);
+            }
+        }, 1500);
     }
 
     private void signInReturn(Intent intent) {
