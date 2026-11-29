@@ -15,7 +15,7 @@
     ]
   },
   "android": {
-    "appendUserAgent": "ExaAndroid/0.3.2",
+    "appendUserAgent": "ExaAndroid/0.3.3",
     "backgroundColor": "#262624",
     "allowMixedContent": false,
     "webContentsDebuggingEnabled": false
