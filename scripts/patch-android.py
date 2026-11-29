@@ -183,6 +183,13 @@ if g2 == g and f'versionName "{version}"' not in g:
 open(bg, "w", encoding="utf-8").write(g2)
 print("version", version, "build", run)
 
+# 2b. the user agent the site sees (About and the update check read it), kept in step with the version
+cc = "capacitor.config.json"
+cfg = json.load(open(cc, encoding="utf-8"))
+cfg.setdefault("android", {})["appendUserAgent"] = "ExaAndroid/" + version
+json.dump(cfg, open(cc, "w", encoding="utf-8"), indent=2)
+print("user agent ExaAndroid/" + version)
+
 # 3. dark status bar and navigation bar (cosmetic)
 try:
     st = "android/app/src/main/res/values/styles.xml"
